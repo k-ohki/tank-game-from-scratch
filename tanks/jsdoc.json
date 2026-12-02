@@ -1,0 +1,21 @@
+{
+  "source": {
+    "include": ["public/shared", "public/game", "public/js", "server", "tools"],
+    "includePattern": "\\.js$"
+  },
+  "sourceType": "module",
+  "plugins": ["plugins/markdown"],
+  "opts": {
+    "destination": "docs",
+    "readme": "README.md",
+    "encoding": "utf8",
+    "recurse": true
+  },
+  "templates": {
+    "cleverLinks": true,
+    "default": {
+      "outputSourceFiles": true,
+      "includeDate": false
+    }
+  }
+}

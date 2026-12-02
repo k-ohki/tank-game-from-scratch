@@ -1,0 +1,37 @@
+# タンクを作ろう — 0から作るゲームプログラミング
+
+Wiiの「タンク！」風の対戦ゲームを、プログラミング初心者が Hello World から一歩ずつ作っていく教材と、その完成版です。
+
+- **教材**: https://k-ohki.github.io/tank-game-from-scratch/
+- **完成版を遊ぶ**（CPU 3台と対戦・2D/3D）: https://k-ohki.github.io/tank-game-from-scratch/play/
+- **完成版のコード解説（JSDoc）**: https://k-ohki.github.io/tank-game-from-scratch/docs/
+
+## 教材（`course/`）
+
+ブラウザだけで、コードを書き換えてその場で実行できます。全17レッスン。
+
+| 段階 | レッスン |
+|---|---|
+| はじめの一歩 | Hello World / 変数と座標 / 図形で戦車を描く / 関数とくり返し |
+| 動かす | アニメーション / キーボード操作 / 回転させて狙う / 弾を撃つ |
+| ステージ | マップを作る / 壁の当たり判定 / 弾の跳ね返り |
+| 対戦 | 当てる・爆発 / 戦車らしい動き / CPUの敵 / 地雷 |
+| 仕上げ | 試合の流れ（1人用ゲーム完成）/ 通信対戦のしくみ |
+
+各レッスンのコードは `course/lessons/` にあり、前のレッスンに少しずつ足していく形になっています。
+
+## 完成版（`tanks/`）
+
+同じWi-Fi内で最大4人対戦できるLAN版です。依存パッケージなしで動きます（Node.js 20以上）。
+
+```bash
+cd tanks
+npm start        # サーバー起動。表示された http://192.168.x.x:3000 を同じWi-Fiの端末で開く
+npm test         # 自動テスト
+```
+
+詳しくは [tanks/README.md](tanks/README.md) を参照してください。
+
+## 公開のしくみ
+
+`main` にプッシュすると、GitHub Actions（`.github/workflows/pages.yml`）がテストを実行し、体験版とコード解説を生成して GitHub Pages に公開します。

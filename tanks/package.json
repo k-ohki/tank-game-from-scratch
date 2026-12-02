@@ -1,0 +1,19 @@
+{
+  "name": "tanks-lan",
+  "version": "2.0.0",
+  "description": "Wiiの「タンク！」風・同じWi-Fiで最大4人対戦できるブラウザゲーム（学習用コメント付き）",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server/main.js",
+    "test": "node --test",
+    "docs": "jsdoc -c jsdoc.json",
+    "build:demo": "node tools/build-demo.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "jsdoc": "^4.0.4"
+  }
+}

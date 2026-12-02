@@ -1,0 +1,5 @@
+node_modules/
+tanks/dist-demo/
+tanks/docs/
+_site/
+.DS_Store

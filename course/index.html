@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>タンクを作ろう</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDGothic&display=swap" rel="stylesheet">
+<style>
+/*
+  VOICE: 木のおもちゃ工房で、先生と一緒に戦車を組み立てる。やさしく、でも本物の道具。
+  IDEA: 作業台。左に説明書、まん中に設計図（コード）、右に組み上がった模型（実行画面）。
+  PICTURE: 実行画面そのもの。木の床の上で、自分のコードが動く。
+  COLOUR and TYPE: 木の色を地に、こげ茶の文字、アクセントは青い戦車の青。丸ゴシック見出し＋UDゴシック本文・コード。
+  LAYOUT: 3列（説明｜コード｜実行）。狭い画面では 説明→実行→コード の順に縦積み。
+*/
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#efe0c2,#1a140e);
+  --panel:light-dark(#fbf4e6,#261d15);
+  --panel2:light-dark(#f4e8d0,#2f241a);
+  --ink:light-dark(#2e2115,#f2e6d0);
+  --muted:light-dark(#6e5a44,#bba98f);
+  --line:light-dark(#d9c4a0,#4a3a2a);
+  --wood:light-dark(#c39558,#8a6234);
+  --accent:light-dark(#2563d6,#6b9cff);
+  --accent-ink:#fff;
+  --code-bg:light-dark(#2a2018,#120d09);
+  --code-ink:#f3e8d6;
+  --ok:light-dark(#2e8b45,#5fd07c);
+  --err:light-dark(#c2342c,#ff7b70);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "BIZ UDPGothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.brand{font-family:"M PLUS Rounded 1c","BIZ UDPGothic",sans-serif}
+code,kbd,textarea,pre{font-family:"BIZ UDGothic",ui-monospace,Menlo,monospace}
+p code,li code{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:0 .3em;font-size:.9em}
+kbd{background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 .35em;font-size:.85em}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ヘッダー */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px max(2vw,12px);background:var(--panel);border-bottom:3px solid var(--wood);position:sticky;top:0;z-index:5}
+.brand{font-weight:800;font-size:20px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.brand svg{width:34px;height:24px;flex:none}
+.nav{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}
+.nav select{min-height:40px;padding:4px 8px;border:2px solid var(--line);border-radius:10px;background:var(--panel2);max-width:min(62vw,340px);font-size:15px}
+.iconbtn{min-width:40px;min-height:40px;border:2px solid var(--line);border-radius:10px;background:var(--panel2);font-weight:700}
+.iconbtn:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:4px;align-items:center}
+.dots span{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots span.done{background:var(--ok)}
+.dots span.cur{outline:2px solid var(--accent);outline-offset:1px}
+
+/* 3列 */
+.bench{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr) minmax(0,520px);gap:12px;padding:12px max(1.5vw,10px);height:calc(100dvh - var(--top,62px))}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px}
+
+/* 説明 */
+.lesson{padding:16px 18px;overflow:auto}
+.chap{font-size:13px;color:var(--muted);font-weight:700}
+.lesson h1{font-size:30px;line-height:1.15;margin:2px 0 10px;text-wrap:balance}
+.goal{background:var(--panel2);border-left:6px solid var(--accent);border-radius:8px;padding:8px 12px;margin:0 0 12px;font-weight:700}
+.lesson h2{font-size:17px;margin:18px 0 6px}
+.lesson ul{padding-left:1.2em;margin:4px 0}
+.lesson li{margin:3px 0}
+.lesson .note{font-size:14px;color:var(--muted)}
+.lesson .flow{background:var(--panel2);border-radius:8px;padding:8px 12px;font-size:14px}
+.try li::marker{content:"▸ ";color:var(--accent)}
+.done-btn{margin-top:16px;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:17px;box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.done-btn:active{transform:translateY(2px);box-shadow:none}
+
+/* エディタ */
+.editor-card{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;background:var(--code-bg);border-color:var(--code-bg)}
+.toolbar{display:flex;gap:8px;align-items:center;padding:8px;background:var(--panel);border-bottom:2px solid var(--line);flex-wrap:wrap}
+.run{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.run:active{transform:translateY(2px);box-shadow:none}
+.run small{font-weight:400;opacity:.8;font-size:12px}
+.ghost{min-height:40px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--panel2);font-size:14px}
+.status{margin-left:auto;font-size:13px;color:var(--muted)}
+.editor{position:relative;flex:1;display:flex;min-height:260px;font-size:14px;line-height:21px;overflow:hidden;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.gutter{flex:none;height:100%;width:44px;padding:12px 8px 12px 0;text-align:right;color:#8c7a64;background:rgba(255,255,255,.03);overflow:hidden;user-select:none;white-space:pre}
+.gutter .bad{color:#fff;background:#c2342c;border-radius:4px}
+.codewrap{position:relative;flex:1;overflow:hidden}
+.codewrap pre,.codewrap textarea{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;position:absolute;inset:0;margin:0;padding:12px 14px;border:0;font:inherit;line-height:inherit;white-space:pre;tab-size:2;letter-spacing:0}
+.codewrap pre{pointer-events:none;color:var(--code-ink);overflow:hidden}
+.codewrap textarea{background:transparent;color:transparent;caret-color:#fff;resize:none;overflow:auto;outline:none}
+.codewrap textarea::selection{background:rgba(107,156,255,.35);color:transparent}
+.tk-c{color:#9c8b73;font-style:normal}.tk-s{color:#a6d98a}.tk-n{color:#ffb86b}.tk-k{color:#ff8fa3;font-weight:700}.tk-b{color:#7fc8ff}
+
+/* 実行画面 */
+.stage{position:relative;aspect-ratio:3/2;background:#1e1710;border-radius:14px;overflow:hidden;border:3px solid var(--wood)}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.stage .hint{position:absolute;right:8px;top:6px;font-size:12px;color:#fff;background:rgba(30,23,16,.7);border-radius:6px;padding:2px 8px;pointer-events:none;transition:opacity .6s}
+.stage .hint.gone{opacity:0}
+.stage .hint:empty{display:none}
+@media (pointer:coarse){.stage .hint{display:none}}
+.pad{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px}
+.pad[hidden]{display:none}
+.cross{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:4px}
+.cross button[data-code=KeyW]{grid-column:2}
+.cross button[data-code=KeyA]{grid-column:1;grid-row:2}
+.cross button[data-code=KeyS]{grid-column:2;grid-row:2}
+.cross button[data-code=KeyD]{grid-column:3;grid-row:2}
+.pad button{min-height:44px;min-width:48px;border:2px solid var(--line);border-radius:10px;background:var(--panel2);font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.console{flex:1;min-height:120px;display:flex;flex-direction:column;overflow:hidden}
+.console header{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 4px 12px;border-bottom:2px solid var(--line);font-weight:700;font-size:14px}
+.console header button{min-height:32px;border:0;background:none;color:var(--muted);font-size:13px}
+.log{flex:1;overflow:auto;padding:6px 12px;font:13px/1.6 "BIZ UDGothic",ui-monospace,monospace;margin:0}
+.log div{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.log .warn{color:#b7791f}.log .error{color:var(--err)}
+.log .hint{color:var(--ink);font-family:"BIZ UDPGothic",sans-serif;font-size:13px;opacity:.9}
+.log .empty{color:var(--muted);border:0;font-family:"BIZ UDPGothic",sans-serif}
+
+/* 中くらいの画面：2列 */
+@media (max-width:1320px){
+  .bench{grid-template-columns:minmax(0,340px) minmax(0,1fr);height:auto}
+  .col.code{grid-column:2;grid-row:2}
+  .col.run-col{grid-column:2;grid-row:1}
+  .col.lesson-col{grid-row:1 / span 2}
+  .lesson{max-height:none}
+  .editor{flex:none;height:460px}
+  .console{max-height:220px}
+}
+/* スマホ：1列（説明 → 実行 → コード） */
+@media (max-width:760px){
+  .bench{display:flex;flex-direction:column;padding:10px}
+  .col.run-col{order:2}.col.code{order:3}
+  .lesson h1{font-size:26px}
+  .editor{flex:none;height:60vh;font-size:13px}
+  .top .brand span{display:none}
+  .nav{margin-left:0;width:100%}
+  .nav select{flex:1;max-width:none}
+  .dots{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 34 24" aria-hidden="true"><rect x="2" y="3" width="26" height="6" rx="2" fill="#333"/><rect x="2" y="15" width="26" height="6" rx="2" fill="#333"/><rect x="4" y="6" width="22" height="12" rx="3" fill="#2f6fe0"/><rect x="15" y="10" width="18" height="4" rx="1" fill="#1d3f8a"/><circle cx="15" cy="12" r="5.5" fill="#2f6fe0" stroke="#1d3f8a" stroke-width="1.5"/></svg>
+    タンクを作ろう<span>　— 0から作るゲームプログラミング</span>
+  </div>
+  <nav class="nav" aria-label="レッスン">
+    <button class="iconbtn" id="prev" aria-label="前のレッスン">←</button>
+    <select id="pick" aria-label="レッスンを選ぶ"></select>
+    <button class="iconbtn" id="next" aria-label="次のレッスン">→</button>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+  </nav>
+</header>
+
+<main class="bench">
+  <section class="col lesson-col">
+    <article class="card lesson" id="lesson" aria-live="polite"></article>
+  </section>
+
+  <section class="col code">
+    <div class="card editor-card">
+      <div class="toolbar">
+        <button class="run" id="run">▶ 実行 <small>Ctrl+Enter</small></button>
+        <button class="ghost" id="reset">お手本に戻す</button>
+        <span class="status" id="status"></span>
+      </div>
+      <div class="editor">
+        <div class="gutter" id="gutter" aria-hidden="true"></div>
+        <div class="codewrap">
+          <pre id="hl" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="コード"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="col run-col">
+    <div class="stage" id="stage"><span class="hint" id="stageHint"></span></div>
+    <div class="card pad" id="pad" hidden></div>
+    <div class="card console">
+      <header>出力 <button id="clear">消す</button></header>
+      <div class="log" id="log" role="log"></div>
+    </div>
+  </section>
+</main>
+
+<script src="lessons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

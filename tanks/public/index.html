@@ -1,0 +1,63 @@
+<!doctype html>
+<!--
+  タンク！ — 画面の骨組み（HTML）
+  ・見た目のルールは style.css、動きはすべて js/ フォルダの JavaScript にあります。
+  ・ここには「キャンバス2枚」と「参加画面・ロビーなどのHTML部品」だけを置いています。
+-->
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <!-- lan = サーバーにつなぐ / offline = ブラウザ内でCPUと対戦（体験版） -->
+  <meta name="tanks-mode" content="lan">
+  <title>タンク！LAN</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 3D表示用のキャンバス（下の層） -->
+  <canvas id="g"></canvas>
+  <!-- 2D表示と、照準・スコアなどの重ね表示用のキャンバス（上の層）。操作もここで受け付けます -->
+  <canvas id="c"></canvas>
+
+  <!-- 参加画面 -->
+  <div id="join" class="panel">
+    <h1 id="title">タンク！LAN</h1>
+    <p id="subtitle">同じWi-Fiで最大4人対戦</p>
+    <input id="name" maxlength="10" placeholder="なまえ" aria-label="なまえ">
+    <div class="seg" id="modeSel">表示：<button data-m="3d">3D</button><button data-m="2d">2D</button></div>
+    <div><button id="joinBtn">参加する</button></div>
+    <p><b>スマホ</b>：左側ドラッグで移動／右側ドラッグで狙って<b>離すと発射</b>／「地雷」ボタン<br>
+       <b>PC</b>：WASDで移動／マウスで狙ってクリック発射／スペースか右クリックで地雷</p>
+    <p class="note">弾は壁で1回はね返る。自分の弾にも当たるよ！</p>
+  </div>
+
+  <!-- ロビー（試合前の待合室） -->
+  <div id="lobby" class="panel hidden">
+    <div class="t">ロビー（練習中・自由に動けます）</div>
+    <div id="plist"></div>
+    <div>
+      <button id="startBtn">スタート</button>
+      <button id="botAdd" class="sub">CPU＋</button>
+      <button id="botDel" class="sub">CPU−</button>
+    </div>
+    <div class="h" id="share"></div>
+  </div>
+
+  <!-- 表示の切り替えボタン（右上） -->
+  <button id="modeBtn" class="hidden"></button>
+
+  <!-- 切断されたときのメッセージ -->
+  <div id="msg" class="panel"><div id="msgText"></div><button onclick="location.reload()">再接続</button></div>
+
+  <!-- スマホを縦向きにしたときの案内 -->
+  <div id="rotate">📱↻<br>横向きにしてね</div>
+
+  <!-- 3D描画ライブラリ Three.js（先に読み込んでおく） -->
+  <script src="vendor/three.min.js"></script>
+  <!-- ゲームのプログラム本体。type="module" にすると import/export が使えます -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
