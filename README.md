@@ -2,13 +2,13 @@
 
 Wiiの「タンク！」風の対戦ゲームを、プログラミング初心者が Hello World から一歩ずつ作っていく教材と、その完成版です。
 
-- **教材**: https://k-ohki.github.io/tank-game-from-scratch/
-- **完成版を遊ぶ**（CPU 3台と対戦・2D/3D）: https://k-ohki.github.io/tank-game-from-scratch/play/
-- **完成版のコード解説（JSDoc）**: https://k-ohki.github.io/tank-game-from-scratch/docs/
+- **ゲームで遊ぶ**（CPU 3台と対戦・2D/3D）: https://k-ohki.github.io/tank-game-from-scratch/
+- **教材で学ぶ**: https://k-ohki.github.io/tank-game-from-scratch/learn/
+- **コード解説（JSDoc）**: https://k-ohki.github.io/tank-game-from-scratch/docs/
 
 ## 教材（`course/`）
 
-ブラウザだけで、コードを書き換えてその場で実行できます。全17レッスン。
+ブラウザだけで、コードを書き換えてその場で実行できます。全17レッスン。右上からゲームやコード解説へ移動できます。
 
 | 段階 | レッスン |
 |---|---|

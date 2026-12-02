@@ -184,9 +184,9 @@ window.LESSONS = [
 <p><b>予測</b>は、返事を待たずに自分の画面で先に動かす工夫です。サーバーと<b>同じ関数</b>で計算するので、ほとんどずれません。もしずれても、入力の番号（<code>seq</code>）を使ってサーバーの結果と照らし合わせ、直します。うすい輪っかは「サーバーが知っている、少し過去のあなた」です。</p>
 <p><b>この先へ</b>：LAN版では <code>FakeNetwork</code> の代わりに WebSocket という本物の通信を使い、3D表示も加えています。</p>
 <ul>
-<li><a href="play/">完成版を遊ぶ</a>（CPU 3台と対戦・2D/3D切り替え）</li>
+<li><a href="../">完成版を遊ぶ</a>（CPU 3台と対戦・2D/3D切り替え）</li>
 <li><a href="https://github.com/k-ohki/tank-game-from-scratch/tree/main/tanks">完成版のソースコード</a>：<code>public/js/prediction.js</code> や <code>public/game/game.js</code> に、ここで学んだことがそのまま出てきます</li>
-<li><a href="docs/">完成版のコード解説（JSDoc）</a></li>
+<li><a href="../docs/">完成版のコード解説（JSDoc）</a></li>
 </ul>`,
     points: ['サーバー（計算）と画面（描画）を分ける', '通信は遅れる → 予測で操作の遅れを隠す', '入力に番号をつけて、サーバーの結果と照合する'],
     tryit: ['<kbd>]</kbd> で遅れを最大にして、予測 ON / OFF を比べてみよう', 'CPU（赤）の動きもなめらかにするには？（ヒント：完成版の <code>snapshots.js</code>「補間」）'],

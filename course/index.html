@@ -56,6 +56,10 @@ button{cursor:pointer}
 .dots span{width:10px;height:10px;border-radius:50%;background:var(--line)}
 .dots span.done{background:var(--ok)}
 .dots span.cur{outline:2px solid var(--accent);outline-offset:1px}
+.links{display:flex;gap:6px;flex-wrap:wrap}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.links a:first-child{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.links a:hover{border-color:var(--accent)}
 
 /* 3列 */
 .bench{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr) minmax(0,520px);gap:12px;padding:12px max(1.5vw,10px);height:calc(100dvh - var(--top,62px))}
@@ -139,6 +143,8 @@ button{cursor:pointer}
   .nav{margin-left:0;width:100%}
   .nav select{flex:1;max-width:none}
   .dots{display:none}
+  .links{width:100%}
+  .links a{flex:1;justify-content:center;padding:0 6px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -154,6 +160,11 @@ button{cursor:pointer}
     <select id="pick" aria-label="レッスンを選ぶ"></select>
     <button class="iconbtn" id="next" aria-label="次のレッスン">→</button>
     <div class="dots" id="dots" aria-hidden="true"></div>
+  </nav>
+  <nav class="links" aria-label="関連ページ">
+    <a href="../">ゲームで遊ぶ</a>
+    <a href="../docs/">コード解説</a>
+    <a href="https://github.com/k-ohki/tank-game-from-scratch">GitHub</a>
   </nav>
 </header>
 

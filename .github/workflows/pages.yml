@@ -1,7 +1,7 @@
 # main にプッシュすると、テスト → 体験版と解説の生成 → GitHub Pages への公開 を自動で行います。
-#   /       … 教材「タンクを作ろう」（course/）
-#   /play/  … 完成版の体験版（CPU対戦・サーバー不要）
-#   /docs/  … 完成版のコード解説（JSDoc）
+#   /        … 完成版のゲーム（CPU対戦・サーバー不要）
+#   /learn/  … 教材「タンクを作ろう」（course/）
+#   /docs/   … 完成版のコード解説（JSDoc）
 name: Deploy to GitHub Pages
 
 on:
@@ -47,8 +47,8 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp -r course/. _site/
-          cp -r tanks/dist-demo _site/play
+          cp -r tanks/dist-demo/. _site/
+          cp -r course _site/learn
           cp -r tanks/docs _site/docs
           touch _site/.nojekyll
 
