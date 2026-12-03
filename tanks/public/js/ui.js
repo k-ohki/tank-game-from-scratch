@@ -56,7 +56,8 @@ export class UI {
     if (offline) {
       $('title').textContent = 'タンク！';
       $('subtitle').innerHTML = '体験版：CPU 3台とブラウザ内で対戦<br><small>（LAN版は最大4人の人間対戦）</small>';
-      $('share').textContent = 'スタートで5本先取の対戦開始';
+      const wasm = document.querySelector('meta[name="tanks-engine"]')?.content === 'wasm';
+      $('share').textContent = 'スタートで5本先取の対戦開始' + (wasm ? '（ゲームの計算：WebAssembly）' : '');
     } else {
       const local = /^(localhost|127\.)/.test(location.hostname);
       $('share').textContent = local

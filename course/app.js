@@ -72,7 +72,7 @@
     $('lesson').innerHTML = `
       <div class="chap">ご褒美</div>
       <h1>🔒 まだ鍵がかかっています</h1>
-      <p>レッスン1〜${required.length} の最後にある<b>「できた！」</b>をすべて押すと、ここに<b>WebGPU 版タンク</b>が完成します。</p>
+      <p>レッスン1〜${required.length} の最後にある<b>「できた！」</b>をすべて押すと、ここで<b>タンク！ WebAssembly 版</b>が遊べるようになります。</p>
       <div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
       <p class="note">${required.length - left.length} / ${required.length} 完了 ・ あと ${left.length}</p>
       <h2>残っているレッスン</h2>
@@ -90,7 +90,7 @@
     for (let i = 0; i < 80; i++) {
       bits += `<i style="left:${Math.random() * 100}%;background:${colors[i % 5]};animation-delay:${(Math.random() * 0.8).toFixed(2)}s;animation-duration:${(2 + Math.random() * 1.5).toFixed(2)}s;transform:rotate(${Math.random() * 360}deg)"></i>`;
     }
-    box.innerHTML = `${bits}<div class="party-card"><div class="party-big">おめでとう！</div><p>全${required.length}レッスン完了。<br>ご褒美の <b>WebGPU 版タンク</b> が完成しました。</p><button class="done-btn">遊ぶ</button></div>`;
+    box.innerHTML = `${bits}<div class="party-card"><div class="party-big">おめでとう！</div><p>全${required.length}レッスン完了。<br><b>タンク！ WebAssembly 版</b> が遊べるようになりました。</p><button class="done-btn">遊ぶ</button></div>`;
     document.body.append(box);
     const close = () => { box.remove(); frame?.contentWindow?.focus(); };
     box.querySelector('button').onclick = close;
@@ -197,6 +197,7 @@ window.addEventListener('pointerdown',function(){window.focus();});
 })();`;
 
   function run() {
+    if (L[current].embed) return;   // 埋めこみのゲームは、コードの実行ではなく遊ぶだけ
     runId++;
     badLine = 0;
     refreshEditor();
@@ -250,6 +251,29 @@ window.addEventListener('pointerdown',function(){window.focus();});
     }
   });
 
+  // ───────── 埋めこみ（ご褒美のゲーム）：遊べる画面と、読むだけのソース ─────────
+  async function showEmbed(l) {
+    codeEl.readOnly = true;
+    $('run').disabled = $('reset').disabled = true;
+    $('pad').hidden = true;
+    $('stageHint').textContent = '';
+    $('status').innerHTML = `<a href="${l.embed.src}" target="_blank" rel="noopener">大きな画面で遊ぶ ↗</a>`;
+    frame?.remove();
+    frame = document.createElement('iframe');
+    frame.src = l.embed.src;
+    frame.title = l.title;
+    frame.allow = 'fullscreen; autoplay';
+    $('stage').prepend(frame);
+    logEl.innerHTML = '<div class="empty">右上の画面で遊べます。右のコードは、ゲームの計算をしている WebAssembly のソース（読むだけ）です</div>';
+    codeEl.value = '読み込み中…';
+    try {
+      const res = await fetch(l.embed.code);
+      codeEl.value = res.ok ? await res.text() : '// ソースを読み込めませんでした';
+    } catch { codeEl.value = '// ソースを読み込めませんでした'; }
+    codeEl.scrollTop = 0;
+    refreshEditor();
+  }
+
   // ───────── レッスンの切り替え ─────────
   async function load(id) {
     if (original[id] !== undefined) return original[id];
@@ -279,6 +303,7 @@ window.addEventListener('pointerdown',function(){window.focus();});
       refreshEditor();
       return;
     }
+    if (l.embed) { showEmbed(l); return; }
     codeEl.value = '読み込み中…';
     try {
       const base = await load(l.id);

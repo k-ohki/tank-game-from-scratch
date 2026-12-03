@@ -18,7 +18,7 @@ Wiiの「タンク！」風の対戦ゲームを、プログラミング初心�
 | 対戦 | 当てる・爆発 / 戦車らしい動き / CPUの敵 / 地雷 |
 | 仕上げ | 試合の流れ（1人用ゲーム完成）/ 通信対戦のしくみ |
 | プロへの道（上級） | 計測と空間分割 / データの並べ方（TypedArray）/ WebAssembly を手で組み立てる / WebAssembly で物理計算 / GPU で描く（WebGL2）/ 大量描画（インスタンシング）/ GPU で計算する（WebGPU） |
-| ご褒美 | 全レッスンの「できた！」を押すと解放される **WebGPU 版タンク**（WebGPU が使えない環境では WebGL2） |
+| ご褒美 | 全レッスンの「できた！」を押すと遊べる **タンク！ WebAssembly 版**（ゲームの計算を Wasm で動かす完成版） |
 
 各レッスンのコードは `course/lessons/` にあり、前のレッスンに少しずつ足していく形になっています。
 
@@ -29,8 +29,10 @@ Wiiの「タンク！」風の対戦ゲームを、プログラミング初心�
 ```bash
 cd tanks
 npm start        # サーバー起動。表示された http://192.168.x.x:3000 を同じWi-Fiの端末で開く
-npm test         # 自動テスト
+npm test         # 自動テスト（JS 版と WebAssembly 版の両方）
 ```
+
+ゲーム本体には JS 版（`public/game/game.js`）と WebAssembly 版（`wasm/core.ts` → `public/game/core.wasm`）があり、同じ使い方で差し替えられます。WebAssembly 版は `npm install && npm run build:wasm` でコンパイルできます。
 
 詳しくは [tanks/README.md](tanks/README.md) を参照してください。
 

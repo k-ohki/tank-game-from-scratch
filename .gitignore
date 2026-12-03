@@ -3,3 +3,5 @@ tanks/dist-demo/
 tanks/docs/
 _site/
 .DS_Store
+tanks/dist-wasm/
+course/reward/

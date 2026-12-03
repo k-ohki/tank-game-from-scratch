@@ -2,6 +2,7 @@
 #   /        … 完成版のゲーム（CPU対戦・サーバー不要）
 #   /learn/  … 教材「タンクを作ろう」（course/）
 #   /docs/   … 完成版のコード解説（JSDoc）
+#   /learn/reward/ … 教材のご褒美：タンク！ WebAssembly 版
 name: Deploy to GitHub Pages
 
 on:
@@ -34,6 +35,10 @@ jobs:
         working-directory: tanks
         run: npm ci
 
+      - name: Build WebAssembly core
+        working-directory: tanks
+        run: npm run build:wasm
+
       - name: Test
         working-directory: tanks
         run: npm test
@@ -42,6 +47,7 @@ jobs:
         working-directory: tanks
         run: |
           npm run build:demo
+          npm run build:demo:wasm
           npm run docs
 
       - name: Assemble site
@@ -49,6 +55,7 @@ jobs:
           mkdir -p _site
           cp -r tanks/dist-demo/. _site/
           cp -r course _site/learn
+          cp -r tanks/dist-wasm _site/learn/reward
           cp -r tanks/docs _site/docs
           touch _site/.nojekyll
 

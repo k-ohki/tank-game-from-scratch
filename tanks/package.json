@@ -8,12 +8,15 @@
     "start": "node server/main.js",
     "test": "node --test",
     "docs": "jsdoc -c jsdoc.json",
-    "build:demo": "node tools/build-demo.js"
+    "build:wasm": "asc wasm/core.ts -o public/game/core.wasm --runtime stub --noAssert --optimizeLevel 3 --shrinkLevel 0 --use abort=",
+    "build:demo": "node tools/build-demo.js",
+    "build:demo:wasm": "node tools/build-demo.js --wasm"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
+    "assemblyscript": "^0.27.37",
     "jsdoc": "^4.0.4"
   }
 }
