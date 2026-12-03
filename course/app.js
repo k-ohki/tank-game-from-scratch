@@ -15,17 +15,24 @@
   let done = new Set(JSON.parse(store.get('done') || '[]'));
   let runId = 0, lineOffset = 0, frame = null;
 
+  // ───────── ご褒美の鍵 ─────────
+  // reward: true のレッスンは、ほかの全レッスンの「できた！」を押すまで開かない
+  const required = L.filter((l) => !l.reward);
+  const remaining = () => required.filter((l) => !done.has(l.id));
+  const unlocked = () => remaining().length === 0;
+
   // ───────── ヘッダー ─────────
   function buildNav() {
     const pick = $('pick');
     let html = '', chapter = '';
     L.forEach((l, i) => {
       if (l.chapter !== chapter) { if (chapter) html += '</optgroup>'; chapter = l.chapter; html += `<optgroup label="${escapeHtml(chapter)}">`; }
-      html += `<option value="${i}">${i + 1}. ${escapeHtml(l.title)}${done.has(l.id) ? ' ✓' : ''}</option>`;
+      const mark = l.reward ? (unlocked() ? ' ★' : ' 🔒') : done.has(l.id) ? ' ✓' : '';
+      html += `<option value="${i}">${l.reward ? '' : (i + 1) + '. '}${escapeHtml(l.title)}${mark}</option>`;
     });
     pick.innerHTML = html + '</optgroup>';
     pick.value = String(current);
-    $('dots').innerHTML = L.map((l, i) => `<span class="${done.has(l.id) ? 'done' : ''} ${i === current ? 'cur' : ''}" title="${i + 1}. ${escapeHtml(l.title)}"></span>`).join('');
+    $('dots').innerHTML = L.map((l, i) => `<span class="${done.has(l.id) ? 'done' : ''} ${l.reward ? 'reward' + (unlocked() ? ' open' : '') : ''} ${i === current ? 'cur' : ''}" title="${escapeHtml(l.title)}"></span>`).join('');
     $('prev').disabled = current === 0;
     $('next').disabled = current === L.length - 1;
   }
@@ -33,20 +40,61 @@
   // ───────── 説明 ─────────
   function renderLesson() {
     const l = L[current];
+    if (l.reward && !unlocked()) { renderLocked(); return; }
+    const left = remaining().filter((x) => x.id !== l.id).length;
+    let label = 'できた！ 次のレッスンへ →';
+    if (!l.reward && left === 0 && !done.has(l.id)) label = 'できた！ ご褒美を開ける →';
+    else if (!l.reward && L[current + 1]?.reward) label = `できた！（ご褒美まで あと ${left + (done.has(l.id) ? 0 : 1)}）`;
     $('lesson').innerHTML = `
-      <div class="chap">${escapeHtml(l.chapter)} ・ レッスン ${current + 1} / ${L.length}</div>
+      <div class="chap">${escapeHtml(l.chapter)}${l.reward ? '' : ` ・ レッスン ${current + 1} / ${required.length}`}</div>
       <h1>${escapeHtml(l.title)}</h1>
       <p class="goal">ゴール：${escapeHtml(l.goal)}</p>
       ${l.body}
       <h2>ポイント</h2><ul>${l.points.map((p) => `<li>${p}</li>`).join('')}</ul>
       <h2>やってみよう</h2><ul class="try">${l.tryit.map((p) => `<li>${p}</li>`).join('')}</ul>
-      <button class="done-btn" id="doneBtn">${current === L.length - 1 ? 'できた！ 全レッスン完了' : 'できた！ 次のレッスンへ →'}</button>`;
-    $('doneBtn').onclick = () => {
+      ${l.reward ? '<p class="goal">全レッスン完了、おめでとう！</p>' : `<button class="done-btn" id="doneBtn">${label}</button>`}`;
+    if (!l.reward) $('doneBtn').onclick = () => {
+      const wasLocked = !unlocked();
       done.add(l.id);
       store.set('done', JSON.stringify([...done]));
-      if (current < L.length - 1) go(current + 1); else buildNav();
+      const reward = L.findIndex((x) => x.reward);
+      if (wasLocked && unlocked() && reward >= 0) { go(reward); celebrate(); }
+      else if (current < L.length - 1) go(current + 1);
+      else buildNav();
     };
     $('lesson').scrollTop = 0;
+  }
+
+  // 鍵がかかっているときの表示：あと何が残っているかを並べ、押すとそのレッスンへ飛べる
+  function renderLocked() {
+    const left = remaining();
+    const pct = Math.round(((required.length - left.length) / required.length) * 100);
+    $('lesson').innerHTML = `
+      <div class="chap">ご褒美</div>
+      <h1>🔒 まだ鍵がかかっています</h1>
+      <p>レッスン1〜${required.length} の最後にある<b>「できた！」</b>をすべて押すと、ここに<b>WebGPU 版タンク</b>が完成します。</p>
+      <div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
+      <p class="note">${required.length - left.length} / ${required.length} 完了 ・ あと ${left.length}</p>
+      <h2>残っているレッスン</h2>
+      <div class="todo">${left.map((x) => `<button data-i="${L.indexOf(x)}">${L.indexOf(x) + 1}. ${escapeHtml(x.title)}</button>`).join('')}</div>`;
+    for (const b of $('lesson').querySelectorAll('.todo button')) b.onclick = () => go(Number(b.dataset.i));
+    $('lesson').scrollTop = 0;
+  }
+
+  // 鍵が開いた瞬間のお祝い
+  function celebrate() {
+    const box = document.createElement('div');
+    box.className = 'party';
+    const colors = ['#2f6fe0', '#d83a3a', '#35a845', '#e2b51e', '#fff'];
+    let bits = '';
+    for (let i = 0; i < 80; i++) {
+      bits += `<i style="left:${Math.random() * 100}%;background:${colors[i % 5]};animation-delay:${(Math.random() * 0.8).toFixed(2)}s;animation-duration:${(2 + Math.random() * 1.5).toFixed(2)}s;transform:rotate(${Math.random() * 360}deg)"></i>`;
+    }
+    box.innerHTML = `${bits}<div class="party-card"><div class="party-big">おめでとう！</div><p>全${required.length}レッスン完了。<br>ご褒美の <b>WebGPU 版タンク</b> が完成しました。</p><button class="done-btn">遊ぶ</button></div>`;
+    document.body.append(box);
+    const close = () => { box.remove(); frame?.contentWindow?.focus(); };
+    box.querySelector('button').onclick = close;
+    setTimeout(() => box.querySelector('button')?.focus(), 50);
   }
 
   // ───────── 画面ボタン（スマホ用） ─────────
@@ -218,6 +266,19 @@ window.addEventListener('pointerdown',function(){window.focus();});
     buildNav();
     renderLesson();
     renderPad();
+    const locked = l.reward && !unlocked();
+    $('stage').classList.toggle('locked', locked);
+    if (locked) { $('pad').hidden = true; $('stageHint').textContent = ''; }
+    codeEl.readOnly = locked;
+    $('run').disabled = $('reset').disabled = locked;
+    if (locked) {
+      codeEl.value = '// 🔒 ご褒美のコードは、鍵が開くと見られます';
+      $('status').textContent = '';
+      frame?.remove(); frame = null;
+      logEl.innerHTML = '<div class="empty">鍵が開くと、ここにゲームが出てきます</div>';
+      refreshEditor();
+      return;
+    }
     codeEl.value = '読み込み中…';
     try {
       const base = await load(l.id);
