@@ -57,6 +57,10 @@
     r: '<button data-code="KeyR">やり直し</button>',
     p: '<button data-code="KeyP">予測 切替</button>',
     brackets: '<button data-code="BracketLeft">遅れ −</button><button data-code="BracketRight">遅れ ＋</button>',
+    g: '<button data-code="KeyG">判定 切替（G）</button>',
+    m: '<button data-code="KeyM">並べ方 切替（M）</button>',
+    w: '<button data-code="KeyW">Wasm / JS 切替（W）</button>',
+    updown: '<button data-code="ArrowUp">数 ＋（↑）</button><button data-code="ArrowDown">数 −（↓）</button>',
   };
   function renderPad() {
     const keys = L[current].keys || [];
